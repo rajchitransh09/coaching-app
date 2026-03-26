@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Coaching App</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:Arial; background:linear-gradient(45deg,#667eea,#764ba2); min-height:100vh; }
+        .container { max-width:400px; margin:50px auto; padding:30px; background:white; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.3); }
+        h1 { text-align:center; color:#333; margin-bottom:30px; }
+        input { width:100%; padding:15px; margin:10px 0; border:2px solid #ddd; border-radius:10px; font-size:16px; }
+        button { width:100%; padding:15px; background:#667eea; color:white; border:none; border-radius:10px; font-size:18px; cursor:pointer; margin:10px 0; }
+        button:hover { background:#5a67d8; }
+        .section { display:none; margin-top:20px; }
+        .active { display:block !important; }
+        #video { width:100%; height:400px; border-radius:10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏫 My Coaching App</h1>
+        
+        <!-- LOGIN -->
+        <div id="login" class="section active">
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+            <button onclick="login()">LOGIN</button>
+            <p style="text-align:center; margin-top:20px;">New? Use: test / 1234</p>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div id="dashboard" class="section">
+            <h3>Welcome <span id="userName"></span>!</h3>
+            <button onclick="showSection('booking')">📅 Book Session</button>
+            <button onclick="showSection('classes')">📺 Live Classes</button>
+            <button onclick="showSection('progress')">📊 My Progress</button>
+            <button onclick="logout()">Logout</button>
+        </div>
+
+        <!-- BOOKING -->
+        <div id="booking" class="section">
+            <h3>Book Session</h3>
+            <input type="datetime-local" id="sessionTime">
+            <input type="text" id="subject" placeholder="Subject (Math/Physics)">
+            <button onclick="bookSession()">Confirm Booking</button>
+            <button onclick="showSection('dashboard')">Back</button>
+        </div>
+
+        <!-- LIVE CLASSES -->
+        <div id="classes" class="section">
+            <h3>Live Classes</h3>
+            <button onclick="joinClass('Math')">Math Class</button>
+            <button onclick="joinClass('Physics')">Physics Class</button>
+            <button onclick="showSection('dashboard')">Back</button>
+        </div>
+
+        <!-- PROGRESS -->
+        <div id="progress" class="section">
+            <h3>My Progress</h3>
+            <div id="progressList"></div>
+            <button onclick="showSection('dashboard')">Back</button>
+        </div>
+    </div>
+
+    <script>
+        // Fake login (real mein Firebase use karo)
+        function login() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            if(user === 'test' && pass === '1234') {
+                localStorage.setItem('user', user);
+                document.getElementById('userName').textContent = user;
+                showSection('dashboard');
+            } else {
+                alert('Wrong credentials! Use: test/1234');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            showSection('login');
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Book session
+        function bookSession() {
+            const time = document.getElementById('sessionTime').value;
+            const subject = document.getElementById('subject').value;
+            if(time && subject) {
+                alert(`✅ Booked ${subject} on ${time}`);
+                showSection('dashboard');
+            }
+        }
+
+        // Join class (Jitsi free video)
+        function joinClass(subject) {
+            const room = `coaching-${subject.toLowerCase()}-${Date.now()}`;
+            window.open(`https://meet.jit.si/${room}`, '_blank');
+        }
+
+        // Check login on load
+        if(localStorage.getItem('user')) {
+            document.getElementById('userName').textContent = localStorage.getItem('user');
+            showSection('dashboard');
+        }
+    </script>
+</body>
+</html>
